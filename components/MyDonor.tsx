@@ -67,8 +67,13 @@ export function MyDonorPanel() {
   const [busy, setBusy] = useState(false);
   const { data, error, mutate } = useSWR(
     saved ? ["my-donor", saved.id, saved.token] : null,
-    () => api<{ donor: Donor }>("/api/donors/me", { json: saved }),
-    { refreshInterval: 0 },
+    () =>
+      api<{ donor: Donor }>("/api/donors/me", { json: saved }).catch((err) => {
+        // The saved profile no longer exists (e.g. demo data was reset): forget it instead of retrying.
+        if (err instanceof ApiError && err.status === 404) setStored(STORAGE.myDonor, null);
+        throw err;
+      }),
+    { refreshInterval: 0, shouldRetryOnError: false },
   );
 
   if (!saved) return null;
@@ -113,11 +118,7 @@ export function MyDonorPanel() {
       {data ? (
         <ProfileCard donor={data.donor} busy={busy} onToggle={toggle} />
       ) : error ? (
-        <p className="text-sm text-muted">
-          {error instanceof ApiError && error.status === 404
-            ? "Your saved profile wasn’t found. It may have been removed. Use “Forget this device” and register again."
-            : `Couldn’t load your profile: ${error.message}`}
-        </p>
+        <p className="text-sm text-muted">Couldn’t load your profile: {error.message}</p>
       ) : (
         <div className="flex items-center gap-3" aria-busy="true">
           <div className="skeleton size-12 rounded-full" />

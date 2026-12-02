@@ -121,7 +121,7 @@ export function EmergencySection() {
   return (
     <section id="emergency" aria-labelledby="emergency-title" className="container-x py-14 sm:py-20">
       <SectionHeading id="emergency-title" eyebrow={<><Siren aria-hidden className="size-3.5" /> Emergency</>} title="Help, one tap away">
-        National helplines work from any phone, even without balance. In a life-threatening emergency, call 112 first.
+        National helplines are toll-free from any phone. In a life-threatening emergency, call 112 first.
       </SectionHeading>
 
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">

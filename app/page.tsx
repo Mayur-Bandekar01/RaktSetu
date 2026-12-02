@@ -1,8 +1,10 @@
 import { DbBanner } from "@/components/DbBanner";
 import { DonorDirectory } from "@/components/DonorDirectory";
 import { EmergencySection, SosBar } from "@/components/Emergency";
+import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { Hero } from "@/components/Hero";
+import { HowItWorks } from "@/components/HowItWorks";
 import { RegisterSection } from "@/components/RegisterSection";
 import { RequestBoard } from "@/components/RequestBoard";
 
@@ -21,7 +23,9 @@ export default function Home() {
         <RequestBoard />
         <RegisterSection />
         <EmergencySection />
+        <HowItWorks />
       </main>
+      <Footer />
       <SosBar />
     </>
   );
