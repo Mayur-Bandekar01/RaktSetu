@@ -40,6 +40,14 @@ export function useForm<V extends Values>(schema: z.ZodType, initial: V, idPrefi
     return false;
   }
 
+  /** On blur: re-checks one field against the current values. Untouched empty fields stay quiet until submit. */
+  function check(key: keyof V & string) {
+    const result = schema.safeParse(values);
+    const msg = result.success ? undefined : fieldErrors(result.error)[key];
+    const filled = typeof values[key] === "string" && values[key] !== "";
+    setErrors(({ [key]: _old, ...rest }) => (msg && filled ? { ...rest, [key]: msg } : rest));
+  }
+
   /** Shows server-side field errors (400/409) inline. Returns true if any were shown. */
   function showServerErrors(err: unknown) {
     if (err instanceof ApiError && err.fields && Object.keys(err.fields).length) {
@@ -56,9 +64,13 @@ export function useForm<V extends Values>(schema: z.ZodType, initial: V, idPrefi
     errors,
     bind,
     validate,
+    check,
     showServerErrors,
     submitting,
     setSubmitting,
-    reset: () => setValues(initial),
+    reset: () => {
+      setValues(initial);
+      setErrors({});
+    },
   };
 }

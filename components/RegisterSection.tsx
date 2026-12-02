@@ -39,7 +39,10 @@ function RegisterForm() {
   const lastMs = values.last_donated_on ? Date.parse(values.last_donated_on) : Number.NaN;
   const eligibleAt = lastMs + DONATION_GAP_DAYS * 86_400_000;
   const waiting = !!now && eligibleAt > now;
-  const p = (key: keyof typeof INITIAL, hint?: boolean) => inputProps(`reg-${key}`, key, errors[key], hint);
+  const p = (key: keyof typeof INITIAL, hint?: boolean) => ({
+    ...inputProps(`reg-${key}`, key, errors[key], hint),
+    onBlur: () => form.check(key),
+  });
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();

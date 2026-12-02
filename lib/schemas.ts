@@ -20,6 +20,7 @@ const text = (label: string, max = 60) =>
 
 export const phoneSchema = z
   .string({ error: "Enter a mobile number" })
+  .regex(/^[\d\s()+-]*$/, "Use digits only")
   .transform(normalizePhone)
   .pipe(z.string().regex(/^[6-9]\d{9}$/, "Enter a valid 10-digit Indian mobile number"));
 
@@ -31,29 +32,39 @@ export const bloodGroupSchema = z.enum(BLOOD_GROUPS, { error: "Choose a blood gr
 export const citySchema = z.enum(CITIES, { error: "Choose a city" });
 const tokenSchema = z.string({ error: "Missing manage token" }).min(10).max(200);
 
+/** A real calendar date in YYYY-MM-DD; rejects 2024-02-31, which Date.parse would roll over. */
+const isCalendarDate = (v: string) =>
+  /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v)) && new Date(v).toISOString().startsWith(v);
+
 export const donorRegisterSchema = z.object({
-  full_name: text("your full name"),
+  full_name: text("your full name").regex(/^[\p{L}\p{M}][\p{L}\p{M} .'-]*$/u, "Use letters only (spaces and . ' - are fine)"),
   phone: phoneSchema,
   blood_group: bloodGroupSchema,
   city: citySchema,
-  locality: text("your locality"),
-  age: z.coerce
-    .number({ error: "Enter your age" })
-    .int("Enter your age in whole years")
-    .min(18, "Donors must be 18-65 years old")
-    .max(65, "Donors must be 18-65 years old"),
+  locality: text("your locality").regex(/\p{L}/u, "Enter a locality name, not just numbers"),
+  // Blank -> undefined so it says "Enter your age" instead of coercing "" to 0.
+  age: z.preprocess(
+    (v) => (typeof v === "string" && !v.trim() ? undefined : v),
+    z.coerce
+      .number({ error: "Enter your age" })
+      .int("Enter your age in whole years")
+      .min(18, "Donors must be 18-65 years old")
+      .max(65, "Donors must be 18-65 years old"),
+  ),
   last_donated_on: z
     .string()
     .nullish()
     .transform((v) => v || null)
-    .refine(
-      // +1 day slack so "today" passes in every timezone
-      (v) => v === null || (/^\d{4}-\d{2}-\d{2}$/.test(v) && Date.parse(v) <= Date.now() + 86_400_000),
-      "Pick a date that is not in the future",
-    ),
+    .refine((v) => v === null || isCalendarDate(v), "Pick a valid date")
+    // +14h slack (the furthest-ahead timezone) so the user's local "today" passes everywhere, but tomorrow does not.
+    .refine((v) => v === null || !isCalendarDate(v) || Date.parse(v) <= Date.now() + 14 * 3_600_000, "Pick a date that is not in the future"),
   pin: pinSchema,
   consent: z.literal(true, { error: "Please agree so people searching can contact you" }),
-});
+}).refine(
+  // A donation date from before the donor turned 18 is a typo (e.g. 1900).
+  (d) => !d.last_donated_on || Date.parse(d.last_donated_on) >= Date.now() - (d.age - 18 + 1) * 365.25 * 86_400_000,
+  { error: "That date is before you turned 18; check the year", path: ["last_donated_on"] },
+);
 
 export const requestSchema = z.object({
   patient_name: text("the patient's name"),
