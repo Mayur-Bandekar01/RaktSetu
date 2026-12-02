@@ -14,7 +14,7 @@ export function HowItWorks() {
       <SectionHeading id="how-title" eyebrow="How it works" title="Three steps from panic to a phone call" />
       <ol className="grid gap-4 md:grid-cols-3">
         {STEPS.map(({ Icon, title, text }, i) => (
-          <li key={title} className="glass relative p-5">
+          <li key={title} className="scroll-reveal glass relative p-5">
             <span aria-hidden className="absolute top-4 right-5 font-display text-4xl font-extrabold text-line-strong">
               {i + 1}
             </span>

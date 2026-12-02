@@ -1,8 +1,9 @@
 "use client";
 
-import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "framer-motion";
+import { animate, motion, useMotionValue, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { Droplet, HandHeart, Search } from "lucide-react";
-import { useEffect } from "react";
+import dynamic from "next/dynamic";
+import { useCallback, useEffect, useRef, useState } from "react";
 import useSWR from "swr";
 import type { Stats } from "@/lib/types";
 import { useAppState } from "./AppState";
@@ -25,32 +26,61 @@ const STATS: { key: keyof Stats; label: string; tone: string }[] = [
   { key: "cities", label: "Cities covered", tone: "text-fg" },
 ];
 
+// three.js loads in its own chunk after the page is interactive; it never blocks first paint.
+const HeroScene = dynamic(() => import("./HeroScene"), { ssr: false });
+
+const HEADLINE: { text: string; accent?: boolean }[] = [
+  { text: "Find" }, { text: "a" }, { text: "blood" }, { text: "donor" },
+  { text: "near", accent: true }, { text: "you,", accent: true }, { text: "in" }, { text: "minutes." },
+];
+
 export function Hero() {
   const { setRequestFormOpen } = useAppState();
   const { data } = useSWR<Stats>("/api/stats");
+  const reduce = useReducedMotion();
+  const [noWebgl, setNoWebgl] = useState(false);
+  const onFail = useCallback(() => setNoWebgl(true), []);
+  const ref = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
+  const textY = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : -80]);
+  const textOpacity = useTransform(scrollYProgress, [0, 0.9], [1, reduce ? 1 : 0.2]);
 
   return (
-    <section aria-labelledby="hero-title" className="relative overflow-hidden">
+    <section ref={ref} aria-labelledby="hero-title" className="relative overflow-hidden">
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60%_50%_at_80%_0%,var(--glow),transparent)]" />
       <div className="container-x grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-[1.25fr_1fr] lg:py-20">
-        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>
-          <p className="eyebrow">
+        <motion.div style={{ y: textY, opacity: textOpacity }}>
+          <motion.p className="eyebrow" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
             <Droplet aria-hidden className="size-3.5" /> Neighbourhood blood donor network
-          </p>
-          <h1 id="hero-title" className="mt-3 font-display text-4xl leading-[1.1] font-extrabold tracking-tight text-balance sm:text-5xl lg:text-6xl">
-            Find a blood donor <span className="text-primary-text">near you</span>, in minutes.
+          </motion.p>
+          <h1
+            id="hero-title"
+            className="mt-3 font-display text-[2.6rem] leading-[1.02] font-extrabold tracking-tight text-balance [perspective:800px] sm:text-6xl lg:text-7xl"
+          >
+            {HEADLINE.map((w, i) => (
+              <motion.span
+                key={i}
+                className={`inline-block origin-bottom ${w.accent ? "text-3d text-primary-text" : ""}`}
+                initial={reduce ? false : { opacity: 0, y: "0.6em", rotateX: -85 }}
+                animate={{ opacity: 1, y: 0, rotateX: 0 }}
+                transition={{ type: "spring", stiffness: 120, damping: 14, delay: 0.15 + i * 0.07 }}
+              >
+                {w.text}
+                {i < HEADLINE.length - 1 && " "}
+              </motion.span>
+            ))}
           </h1>
-          <p className="mt-4 max-w-xl text-lg text-muted">
+          <motion.p className="mt-5 max-w-xl text-lg text-muted" initial={reduce ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.75 }}>
             Search nearby donors by blood group and area, post an urgent request, and reach emergency help, all from one page.
-          </p>
-          <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+          </motion.p>
+          <motion.div className="mt-7 flex flex-col gap-3 sm:flex-row" initial={reduce ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.9 }}>
             <a href="#donors" className="btn btn-primary px-6 text-base">
               <Search aria-hidden className="size-5" /> Find a donor
             </a>
             <a href="#requests" onClick={() => setRequestFormOpen(true)} className="btn btn-secondary px-6 text-base">
               <HandHeart aria-hidden className="size-5" /> Request blood
             </a>
-          </div>
+          </motion.div>
 
           <dl className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4">
             {STATS.map(({ key, label, tone }) => (
@@ -64,6 +94,12 @@ export function Hero() {
           </dl>
         </motion.div>
 
+        {!noWebgl ? (
+          <div aria-hidden className="relative -mx-4 h-72 sm:h-96 lg:mx-0 lg:h-[36rem]">
+            <div className="pointer-events-none absolute inset-[15%] rounded-full bg-primary/25 blur-3xl" />
+            <HeroScene onFail={onFail} />
+          </div>
+        ) : (
         <motion.div
           aria-hidden
           initial={{ opacity: 0, scale: 0.97 }}
@@ -101,6 +137,7 @@ export function Hero() {
             </div>
           </div>
         </motion.div>
+        )}
       </div>
     </section>
   );

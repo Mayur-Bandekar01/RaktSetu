@@ -17,6 +17,7 @@
 | Donor registration form | `#register` | Inline Zod errors (focus moves to the first one), consent checkbox, 4-digit PIN. A donation in the last 90 days shows an eligibility hint and the donor starts as *Not available*. The new donor is pinned to the top of the directory with a highlight |
 | Availability status toggle | "My donor profile" panel + "Manage my availability" | Optimistic switch with rollback on error. This device is recognised by a one-time manage token; any other device uses phone + PIN |
 | Urgent request board with copyable contacts | `#requests` | Post form; sorted by urgency, then deadline; colour-coded urgency badges (critical pulses); "posted ago" + countdown; **Copy details** (clipboard API with a textarea fallback), WhatsApp share, Call; **Find matching donors** jumps to the directory with compatible + available filters set; **Mark as fulfilled** only on the device that posted it; Open/Fulfilled tabs; group and city filters |
+| 3D landing | Hero | three.js scene: a glossy blood drop, a ring of extruded 3D blood-group letters and drifting red cells. It drops in on load, follows the pointer, and spreads and turns as you scroll. The headline words flip up in 3D, "near you" is extruded lettering, a scroll progress bar runs along the top, and section titles rise in as you scroll |
 | Extras | | SOS bar (≥48 px targets), nearby hospitals/blood banks/ambulances per city with Call/Copy/Maps, animated hero stats, how-it-works, donor↔recipient compatibility chart, dark/light theme, "Database not connected" banner with a built-in demo store |
 
 ## Architecture
@@ -24,7 +25,7 @@
 ```mermaid
 flowchart LR
   subgraph Browser["Browser (phone / desktop)"]
-    UI["Next.js page<br/>React 19 · Tailwind · Framer Motion"]
+    UI["Next.js page<br/>React 19 · Tailwind · Framer Motion · three.js"]
     SWR["SWR cache<br/>refresh 15 s + on focus"]
     LS[("localStorage<br/>manage tokens only")]
     UI --- SWR
@@ -149,4 +150,7 @@ npm run test:api     # 28 valid/invalid API checks against a running server (def
 - **Copy and WhatsApp before Call.** Families coordinate in group chats, so the copied text is a complete, ready-to-forward message.
 - **Rate limit and PIN lockout are kept in memory, per server instance.** That's enough for a hackathon. For multi-instance production, move them to Redis/Upstash (marked `shortcut:` in `lib/api.ts`). Client IP is taken from `x-forwarded-for`, which is trustworthy on Vercel but spoofable behind an unknown proxy.
 - **The Next dev indicator is disabled** (`devIndicators: false`) because it covered the mobile 112 button.
+- **The 3D hero is decoration and never blocks the page.** three.js is loaded with `next/dynamic` (`ssr: false`) in its own chunk after the page is interactive. It is `aria-hidden`, stops rendering when scrolled off-screen, caps the pixel ratio at 2, and falls back to the static hero card if WebGL is unavailable. With *reduce motion* on, it draws a single still frame and the headline and scroll effects are skipped. There's no full-screen intro/splash screen: someone looking for blood shouldn't have to wait through an animation.
+- **Fonts.** Headings use Bricolage Grotesque (a variable font with optical-size and width axes) and body text stays Inter for small-size legibility, both self-hosted by `next/font`. The 3D letters use three.js's Helvetiker Bold typeface (MgOpen licence, kept in `public/fonts/helvetiker-LICENSE.txt`).
+- **Scroll effects use CSS scroll timelines** (`animation-timeline: scroll()/view()`) wherever possible, with no JS. Browsers without support just show the content without the effect.
 - **Stretch goals not built.** *Supabase Realtime:* browser subscriptions to `postgres_changes` need an anon `select` policy, which breaks the "RLS with no public policies" rule. Instead, SWR refreshes every 15 s and on focus. *Mock OTP badge:* left out, because a fake "Verified" label would claim a check that never happened.

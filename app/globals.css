@@ -76,7 +76,7 @@
   --color-info-soft: var(--info-soft);
   --color-switch-off: var(--switch-off);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-sora), var(--font-inter), ui-sans-serif, sans-serif;
+  --font-display: var(--font-display-face), var(--font-inter), ui-sans-serif, sans-serif;
 }
 
 /* ---------- Base ---------- */
@@ -209,6 +209,45 @@ section[id] {
 }
 .animate-highlight {
   animation: highlight 1.1s ease-out 3;
+}
+
+/* Extruded "3D" lettering: stacked shadows in deepening reds. */
+.text-3d {
+  text-shadow:
+    0 1px 0 #be123c, 0 2px 0 #9f1239, 0 3px 0 #881337, 0 4px 0 #741031,
+    0 6px 10px rgb(136 19 55 / 0.35), 0 14px 24px rgb(225 29 72 / 0.25);
+}
+
+/* Scroll-linked effects: CSS scroll timelines, no JS. Browsers without support simply skip them. */
+.scroll-progress { display: none; }
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .scroll-progress {
+      display: block;
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 60;
+      height: 3px;
+      transform-origin: 0 50%;
+      background: linear-gradient(90deg, #fb7185, #e11d48, #9f1239);
+      animation: grow-x linear both;
+      animation-timeline: scroll(root);
+    }
+    .h2, .scroll-reveal {
+      animation: rise-3d linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 80%;
+      transform-origin: 50% 100%;
+    }
+  }
+}
+@keyframes grow-x {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes rise-3d {
+  from { opacity: 0; transform: perspective(700px) rotateX(55deg) translateY(1.2em); }
+  to { opacity: 1; transform: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

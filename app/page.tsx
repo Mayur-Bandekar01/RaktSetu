@@ -15,6 +15,7 @@ export default function Home() {
         Skip to content
       </a>
       <div id="top" />
+      <div aria-hidden className="scroll-progress" />
       <DbBanner />
       <Header />
       <main id="main" tabIndex={-1} className="outline-none">

@@ -178,7 +178,7 @@ export function EmergencySection() {
             const meta = SERVICE_META[s.type];
             const maps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${meta.query} near ${s.locality}, ${s.city}`)}`;
             return (
-              <li key={s.id} className="glass flex flex-col gap-3 p-4">
+              <li key={s.id} className="scroll-reveal glass flex flex-col gap-3 p-4">
                 <div className="flex items-start gap-3">
                   <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-info-soft text-info">
                     <meta.Icon aria-hidden className="size-5" />

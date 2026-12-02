@@ -1,11 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Sora } from "next/font/google";
+import { Bricolage_Grotesque, Inter } from "next/font/google";
 import type { ReactNode } from "react";
 import { Providers } from "@/components/Providers";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
-const sora = Sora({ subsets: ["latin"], variable: "--font-sora", display: "swap", weight: ["600", "700", "800"] });
+// Variable display face: optical size + width axes give tighter, punchier large headings.
+const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-display-face", display: "swap", axes: ["opsz", "wdth"] });
 
 export const metadata: Metadata = {
   title: "RaktSetu · Neighbourhood Blood Donor & Emergency Network",
@@ -27,7 +28,7 @@ const themeScript = `try{var t=localStorage.getItem('raktsetu:theme');var d=t?t=
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en-IN" suppressHydrationWarning className={`${inter.variable} ${sora.variable}`}>
+    <html lang="en-IN" suppressHydrationWarning className={`${inter.variable} ${display.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
