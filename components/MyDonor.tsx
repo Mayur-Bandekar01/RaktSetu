@@ -10,7 +10,7 @@ import { phonePinSchema } from "@/lib/schemas";
 import type { Donor } from "@/lib/types";
 import { useForm } from "@/lib/useForm";
 import { useToast } from "./Toast";
-import { BloodBadge, Field, inputProps, Spinner, Switch } from "./ui";
+import { BloodBadge, Field, inputProps, PhoneInput, Spinner, Switch } from "./ui";
 
 export type SavedDonor = { id: string; token: string };
 
@@ -200,14 +200,10 @@ export function ManageLookup() {
       ) : (
         <form onSubmit={lookup} noValidate className="mt-5 grid gap-4 sm:grid-cols-[1fr_8rem]">
           <Field id="lookup-phone" label="Mobile number" error={form.errors.phone}>
-            <input
+            <PhoneInput
               {...inputProps("lookup-phone", "phone", form.errors.phone)}
               {...form.bind("phone")}
-              type="tel"
-              inputMode="tel"
-              autoComplete="tel-national"
-              placeholder="98765 43210"
-              className="input"
+              onBlur={() => form.check("phone")}
             />
           </Field>
           <Field id="lookup-pin" label="PIN" error={form.errors.pin}>

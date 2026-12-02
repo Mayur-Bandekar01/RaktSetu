@@ -1,8 +1,9 @@
 "use client";
 
 import { LoaderCircle, TriangleExclamationPoint } from "lucide-react";
-import type { ReactNode } from "react";
+import type { ChangeEvent, ComponentProps, ReactNode } from "react";
 import { groupLabel } from "@/lib/client";
+import { normalizePhone } from "@/lib/schemas";
 
 /** Props that wire an input to its label and inline error. */
 export const inputProps = (id: string, name: string, error?: string, hint?: boolean) => ({
@@ -11,6 +12,37 @@ export const inputProps = (id: string, name: string, error?: string, hint?: bool
   "aria-invalid": error ? true : undefined,
   "aria-describedby": error ? `${id}-error` : hint ? `${id}-hint` : undefined,
 });
+
+/** Indian mobile input: fixed +91 prefix, keeps only the 10-digit number (pasted "+91 98765-43210" works too). */
+export function PhoneInput({
+  value,
+  onChange,
+  ...rest
+}: Omit<ComponentProps<"input">, "value" | "onChange"> & {
+  value: string;
+  onChange: (e: ChangeEvent<HTMLInputElement>) => void;
+}) {
+  return (
+    <div className="relative">
+      <span aria-hidden className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-[15px] text-muted">
+        +91
+      </span>
+      <input
+        {...rest}
+        value={value}
+        onChange={(e) => {
+          e.target.value = normalizePhone(e.target.value).slice(0, 10);
+          onChange(e);
+        }}
+        type="tel"
+        inputMode="numeric"
+        autoComplete="tel-national"
+        placeholder="98765 43210"
+        className="input pl-12 tabular-nums tracking-wide"
+      />
+    </div>
+  );
+}
 
 export function Field({
   id,

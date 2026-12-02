@@ -79,7 +79,7 @@ Phones are Indian mobiles: 10 digits starting 6-9. `+91`, spaces and dashes are 
 
 Indexes: `donors(blood_group, city)`, `donors(is_available)`, `blood_requests(status, urgency)`, `services(city)`.
 
-The seed has 40 donors across Belagavi, Hubballi, Dharwad, Bengaluru and Pune, 6 open requests, and 2-3 services per city. Every row is `is_demo = true`, every phone is fake (`90000000xx` / `98000000xx`), and every service name is invented ("Lakeview Demo Hospital"…). Every demo donor's PIN is **1234**. `npm run db:seed-sql` regenerates `seed.sql` from `lib/seed-data.ts`, the same data the in-memory store uses.
+The seed is kept small on purpose: 5 donors and 5 blood banks (one of each per city: Belagavi, Hubballi, Dharwad, Bengaluru, Pune) and 5 open requests, so real sign-ups stand out. Every row is `is_demo = true`, every phone is fake (`90000000xx` / `98000000xx`), and every service name is invented ("Lakeview Demo Hospital"…). Every demo donor's PIN is **1234**. `npm run db:seed-sql` regenerates `seed.sql` from `lib/seed-data.ts`, the same data the in-memory store uses.
 
 ## Security
 

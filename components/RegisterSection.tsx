@@ -13,7 +13,7 @@ import { useForm } from "@/lib/useForm";
 import { DEFAULT_FILTERS, scrollToId, useAppState } from "./AppState";
 import { ManageLookup } from "./MyDonor";
 import { useToast } from "./Toast";
-import { Field, inputProps, SectionHeading, Spinner } from "./ui";
+import { Field, inputProps, PhoneInput, SectionHeading, Spinner } from "./ui";
 
 const INITIAL = {
   full_name: "",
@@ -85,15 +85,7 @@ function RegisterForm() {
         <input {...p("full_name")} {...bind("full_name")} autoComplete="name" className="input" placeholder="e.g. Priya Kulkarni" />
       </Field>
       <Field id="reg-phone" label="Mobile number" error={errors.phone}>
-        <input
-          {...p("phone")}
-          {...bind("phone")}
-          type="tel"
-          inputMode="tel"
-          autoComplete="tel-national"
-          className="input"
-          placeholder="98765 43210"
-        />
+        <PhoneInput {...p("phone")} {...bind("phone")} />
       </Field>
       <Field id="reg-blood_group" label="Blood group" error={errors.blood_group}>
         <select {...p("blood_group")} {...bind("blood_group")} className="input">

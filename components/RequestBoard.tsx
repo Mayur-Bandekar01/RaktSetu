@@ -41,7 +41,7 @@ import { useForm } from "@/lib/useForm";
 import { DEFAULT_FILTERS, scrollToId, useAppState } from "./AppState";
 import { DEMO_CONTACT_MESSAGE } from "./DonorDirectory";
 import { useToast } from "./Toast";
-import { BloodBadge, DemoTag, EmptyState, Field, inputProps, SectionHeading, Spinner } from "./ui";
+import { BloodBadge, DemoTag, EmptyState, Field, inputProps, PhoneInput, SectionHeading, Spinner } from "./ui";
 
 type MyRequests = Record<string, string>; // request id -> manage token
 
@@ -430,7 +430,11 @@ function RequestForm({ onPosted }: { onPosted: (id: string) => void }) {
   const { values, errors, bind } = form;
   const { setRequestFormOpen } = useAppState();
   const toast = useToast();
-  const p = (key: keyof typeof INITIAL, hint?: boolean) => inputProps(`req-${key}`, key, errors[key], hint);
+  const p = (key: keyof typeof INITIAL, hint?: boolean) => ({
+    ...inputProps(`req-${key}`, key, errors[key], hint),
+    // needed_by holds "hours from now" until submit converts it, so the schema can only check it then.
+    onBlur: key === "needed_by" ? undefined : () => form.check(key),
+  });
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -515,15 +519,7 @@ function RequestForm({ onPosted }: { onPosted: (id: string) => void }) {
         <input {...p("contact_name")} {...bind("contact_name")} autoComplete="name" className="input" placeholder="Your name" />
       </Field>
       <Field id="req-contact_phone" label="Contact mobile" error={errors.contact_phone}>
-        <input
-          {...p("contact_phone")}
-          {...bind("contact_phone")}
-          type="tel"
-          inputMode="tel"
-          autoComplete="tel-national"
-          className="input"
-          placeholder="98765 43210"
-        />
+        <PhoneInput {...p("contact_phone")} {...bind("contact_phone")} />
       </Field>
       <Field id="req-notes" label={<>Notes <span className="font-normal text-muted">(optional)</span></>} error={errors.notes} className="sm:col-span-2">
         <input {...p("notes")} {...bind("notes")} maxLength={300} className="input" placeholder="Ward, bed number, replacement donors needed…" />

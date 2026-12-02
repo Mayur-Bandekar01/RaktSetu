@@ -22,7 +22,21 @@ export const phoneSchema = z
   .string({ error: "Enter a mobile number" })
   .regex(/^[\d\s()+-]*$/, "Use digits only")
   .transform(normalizePhone)
-  .pipe(z.string().regex(/^[6-9]\d{9}$/, "Enter a valid 10-digit Indian mobile number"));
+  .pipe(
+    z
+      .string()
+      .min(1, "Enter a mobile number")
+      .length(10, "Enter all 10 digits of the mobile number")
+      .regex(/^[6-9]/, "Indian mobile numbers start with 6, 7, 8 or 9"),
+  );
+
+/** Letters, spaces and . ' - only, starting with a letter (any script). */
+const personName = (label: string) =>
+  text(label).regex(/^[\p{L}\p{M}][\p{L}\p{M} .'-]*$/u, "Use letters only (spaces and . ' - are fine)");
+const place = (label: string, max?: number) =>
+  text(label, max).regex(/\p{L}/u, `Enter ${label}, not just numbers`);
+/** Blank -> undefined so a cleared number field says "Enter ..." instead of coercing "" to 0. */
+const blankToUndefined = (v: unknown) => (typeof v === "string" && !v.trim() ? undefined : v);
 
 export const pinSchema = z
   .string({ error: "Enter your 4-digit PIN" })
@@ -37,14 +51,13 @@ const isCalendarDate = (v: string) =>
   /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v)) && new Date(v).toISOString().startsWith(v);
 
 export const donorRegisterSchema = z.object({
-  full_name: text("your full name").regex(/^[\p{L}\p{M}][\p{L}\p{M} .'-]*$/u, "Use letters only (spaces and . ' - are fine)"),
+  full_name: personName("your full name"),
   phone: phoneSchema,
   blood_group: bloodGroupSchema,
   city: citySchema,
-  locality: text("your locality").regex(/\p{L}/u, "Enter a locality name, not just numbers"),
-  // Blank -> undefined so it says "Enter your age" instead of coercing "" to 0.
+  locality: place("your locality"),
   age: z.preprocess(
-    (v) => (typeof v === "string" && !v.trim() ? undefined : v),
+    blankToUndefined,
     z.coerce
       .number({ error: "Enter your age" })
       .int("Enter your age in whole years")
@@ -67,17 +80,20 @@ export const donorRegisterSchema = z.object({
 );
 
 export const requestSchema = z.object({
-  patient_name: text("the patient's name"),
+  patient_name: personName("the patient's name"),
   blood_group: bloodGroupSchema,
-  units: z.coerce
-    .number({ error: "Enter units needed" })
-    .int("Units must be a whole number")
-    .min(1, "At least 1 unit")
-    .max(20, "At most 20 units"),
-  hospital: text("the hospital name", 100),
+  units: z.preprocess(
+    blankToUndefined,
+    z.coerce
+      .number({ error: "Enter units needed" })
+      .int("Units must be a whole number")
+      .min(1, "At least 1 unit")
+      .max(20, "At most 20 units"),
+  ),
+  hospital: place("the hospital name", 100),
   city: citySchema,
-  locality: text("the locality"),
-  contact_name: text("a contact person"),
+  locality: place("the locality"),
+  contact_name: personName("the contact person's name"),
   contact_phone: phoneSchema,
   urgency: z.enum(URGENCIES, { error: "Choose how urgent it is" }),
   needed_by: z
