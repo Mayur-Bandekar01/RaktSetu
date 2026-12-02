@@ -1,8 +1,10 @@
 import { DbBanner } from "@/components/DbBanner";
 import { DonorDirectory } from "@/components/DonorDirectory";
-import { SosBar } from "@/components/Emergency";
+import { EmergencySection, SosBar } from "@/components/Emergency";
 import { Header } from "@/components/Header";
+import { Hero } from "@/components/Hero";
 import { RegisterSection } from "@/components/RegisterSection";
+import { RequestBoard } from "@/components/RequestBoard";
 
 export default function Home() {
   return (
@@ -14,8 +16,11 @@ export default function Home() {
       <DbBanner />
       <Header />
       <main id="main" tabIndex={-1} className="outline-none">
+        <Hero />
         <DonorDirectory />
+        <RequestBoard />
         <RegisterSection />
+        <EmergencySection />
       </main>
       <SosBar />
     </>
