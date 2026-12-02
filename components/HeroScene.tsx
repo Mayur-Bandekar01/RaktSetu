@@ -12,6 +12,9 @@ const easeOutBack = (t: number) => 1 + 2.4 * (t - 1) ** 3 + 1.4 * (t - 1) ** 2;
 const easeOutCubic = (t: number) => 1 - (1 - t) ** 3;
 const INTRO_MS = 1800;
 const CELLS = 36;
+// Half-extents (world units) of everything at rest: ring + labels + cells. The camera is fitted to these.
+const FIT_X = 3.0;
+const FIT_Y = 2.15;
 
 /** Teardrop profile spun around the Y axis: round bottom, pointed tip. */
 function dropGeometry() {
@@ -96,9 +99,9 @@ export default function HeroScene({ onFail }: { onFail?: () => void }) {
     const cellMat = new THREE.MeshStandardMaterial({ color: 0xe11d48, roughness: 0.35, metalness: 0.1 });
     const cells = new THREE.InstancedMesh(cellGeometry(), cellMat, CELLS);
     const cellSeeds = Array.from({ length: CELLS }, (_, i) => ({
-      r: 1.9 + ((i * 37) % 13) / 9,
+      r: 1.7 + ((i * 37) % 13) / 12,
       a: (i / CELLS) * Math.PI * 2,
-      y: (((i * 53) % 17) / 17 - 0.5) * 3.2,
+      y: (((i * 53) % 17) / 17 - 0.5) * 2.9,
       s: 0.6 + ((i * 29) % 7) / 10,
       spin: 0.4 + ((i * 11) % 5) / 6,
     }));
@@ -164,8 +167,15 @@ export default function HeroScene({ onFail }: { onFail?: () => void }) {
       if (!width || !height) return;
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
-      // Pull the camera back on narrow (portrait) boxes so the ring stays in frame.
-      camera.position.z = camera.aspect < 1 ? 7.2 / Math.max(camera.aspect, 0.6) : 7.2;
+      // Desktop: the canvas spans the whole hero, so shift the scene's centre to the right of the headline.
+      const wide = width >= 1024;
+      const cx = wide ? 0.76 : 0.5;
+      camera.setViewOffset(width, height, -(cx - 0.5) * width, 0, width, height);
+      // Fit: back the camera off until the ring and cells fit the free space with margin, so nothing is clipped.
+      const availX = width * (wide ? 0.2 : 0.46);
+      const availY = height * 0.44;
+      const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+      camera.position.z = Math.max((FIT_X * height) / (2 * availX * tan), (FIT_Y * height) / (2 * availY * tan));
       camera.updateProjectionMatrix();
       if (reduce || !running) render(performance.now());
     };
@@ -191,7 +201,7 @@ export default function HeroScene({ onFail }: { onFail?: () => void }) {
       drop.rotation.y = reduce ? 0.6 : t * 0.35 + scroll * Math.PI;
 
       const ringIn = easeOutCubic(clamp01((intro - 0.25) / 0.75));
-      const radius = 2.15 + (1 - ringIn) * 3 + scroll * 1.6;
+      const radius = 2.15 + (1 - ringIn) * 1.2 + scroll * 0.6;
       ring.rotation.y = reduce ? 0 : t * 0.25 + scroll * 2;
       ring.rotation.x = 0.55 + scroll * 0.6;
       for (const mesh of ring.children) {
@@ -205,8 +215,8 @@ export default function HeroScene({ onFail }: { onFail?: () => void }) {
       const cellIn = easeOutCubic(clamp01((intro - 0.1) / 0.9));
       cellSeeds.forEach((c, i) => {
         const a = c.a + (reduce ? 0 : t * 0.12 * c.spin);
-        const r = c.r * cellIn + scroll * 1.8;
-        v.set(Math.cos(a) * r, c.y + scroll * (c.y > 0 ? 1.2 : -1.2), Math.sin(a) * r - 0.5);
+        const r = c.r * cellIn + scroll * 0.7;
+        v.set(Math.cos(a) * r, c.y + scroll * (c.y > 0 ? 0.5 : -0.5), Math.sin(a) * r - 0.5);
         e.set(t * c.spin, t * c.spin * 0.7, 0);
         sc.setScalar(c.s * cellIn);
         cells.setMatrixAt(i, m4.compose(v, q.setFromEuler(e), sc));
@@ -215,7 +225,9 @@ export default function HeroScene({ onFail }: { onFail?: () => void }) {
 
       rig.rotation.y = pointer.x * 0.35;
       rig.rotation.x = pointer.y * 0.2;
-      rig.position.y = scroll * 0.8;
+      rig.position.y = scroll * 0.5;
+      // Fade out while scrolling away instead of sliding objects off the canvas edge.
+      renderer.domElement.style.opacity = String(1 - scroll * 0.9);
 
       renderer.render(scene, camera);
     }

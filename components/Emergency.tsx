@@ -167,13 +167,13 @@ export function EmergencySection() {
       {error && !data ? (
         <p className="mt-4 text-sm text-muted">Couldn’t load services: {error.message}</p>
       ) : !data ? (
-        <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true" aria-label="Loading services">
+        <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4" aria-busy="true" aria-label="Loading services">
           {Array.from({ length: 3 }, (_, i) => (
             <li key={i} className="skeleton h-36" />
           ))}
         </ul>
       ) : (
-        <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
           {data.services.map((s) => {
             const meta = SERVICE_META[s.type];
             const maps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${meta.query} near ${s.locality}, ${s.city}`)}`;

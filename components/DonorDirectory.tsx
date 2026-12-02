@@ -166,7 +166,7 @@ export function DonorDirectory() {
           </button>
         </EmptyState>
       ) : !data ? (
-        <ul aria-hidden className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul aria-hidden className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
           {Array.from({ length: 6 }, (_, i) => (
             <li key={i} className="glass p-4">
               <div className="flex items-center gap-3">
@@ -198,7 +198,7 @@ export function DonorDirectory() {
           </div>
         </EmptyState>
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
           <AnimatePresence mode="popLayout" initial={false}>
             {donors.map((d, i) => (
               <DonorCard

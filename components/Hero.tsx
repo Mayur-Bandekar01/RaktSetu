@@ -50,14 +50,14 @@ export function Hero() {
   return (
     <section ref={ref} aria-labelledby="hero-title" className="relative overflow-hidden">
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60%_50%_at_80%_0%,var(--glow),transparent)]" />
-      <div className="container-x grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-[1.25fr_1fr] lg:py-20">
-        <motion.div style={{ y: textY, opacity: textOpacity }}>
+      <div className="container-x relative z-10 flex flex-col gap-10 py-12 sm:py-16 lg:min-h-[calc(100svh-8.5rem)] lg:flex-row lg:items-center lg:py-16">
+        <motion.div style={{ y: textY, opacity: textOpacity }} className="lg:w-[54%] lg:max-w-[50rem]">
           <motion.p className="eyebrow" initial={reduce ? false : { opacity: 0, y: 10 }} animate={play ? { opacity: 1, y: 0 } : undefined} transition={{ duration: 0.4 }}>
             <Droplet aria-hidden className="size-3.5" /> Neighbourhood blood donor network
           </motion.p>
           <h1
             id="hero-title"
-            className="mt-3 font-display text-[2.6rem] leading-[1.02] font-extrabold tracking-tight text-balance [perspective:800px] sm:text-6xl lg:text-7xl"
+            className="mt-4 font-display text-[2.6rem] leading-[1.05] font-bold tracking-[-0.035em] text-balance [perspective:800px] sm:text-6xl lg:text-[4.25rem] 2xl:text-[5rem]"
           >
             {HEADLINE.map((w, i) => (
               <motion.span
@@ -72,7 +72,7 @@ export function Hero() {
               </motion.span>
             ))}
           </h1>
-          <motion.p className="mt-5 max-w-xl text-lg text-muted" initial={reduce ? false : { opacity: 0, y: 12 }} animate={play ? { opacity: 1, y: 0 } : undefined} transition={{ duration: 0.5, delay: 0.75 }}>
+          <motion.p className="mt-6 max-w-xl text-lg leading-relaxed text-muted sm:text-xl" initial={reduce ? false : { opacity: 0, y: 12 }} animate={play ? { opacity: 1, y: 0 } : undefined} transition={{ duration: 0.5, delay: 0.75 }}>
             Search nearby donors by blood group and area, post an urgent request, and reach emergency help, all from one page.
           </motion.p>
           <motion.div className="mt-7 flex flex-col gap-3 sm:flex-row" initial={reduce ? false : { opacity: 0, y: 12 }} animate={play ? { opacity: 1, y: 0 } : undefined} transition={{ duration: 0.5, delay: 0.9 }}>
@@ -96,18 +96,13 @@ export function Hero() {
           </dl>
         </motion.div>
 
-        {!noWebgl ? (
-          <div aria-hidden className="relative -mx-4 h-72 sm:h-96 lg:mx-0 lg:h-[36rem]">
-            <div className="pointer-events-none absolute inset-[15%] rounded-full bg-primary/25 blur-3xl" />
-            <HeroScene onFail={onFail} />
-          </div>
-        ) : (
+        {noWebgl && (
         <motion.div
           aria-hidden
           initial={{ opacity: 0, scale: 0.97 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.3, delay: 0.1 }}
-          className="glass-strong relative hidden p-8 lg:block"
+          className="glass-strong relative hidden p-8 lg:ml-auto lg:block lg:w-[28rem]"
         >
           <div className="flex items-center gap-4">
             <span className="animate-heartbeat grid size-16 place-items-center rounded-2xl bg-primary text-white shadow-lg shadow-primary/30">
@@ -141,6 +136,14 @@ export function Hero() {
         </motion.div>
         )}
       </div>
+
+      {/* Mobile: its own block under the text. Desktop: fills the whole hero, drop sits right of the text (see HeroScene fit). */}
+      {!noWebgl && (
+        <div aria-hidden className="hero-scene pointer-events-none relative h-80 sm:h-[28rem] lg:absolute lg:inset-0 lg:h-auto">
+          <div className="absolute top-1/2 left-1/2 size-[22rem] -translate-1/2 rounded-full bg-primary/20 blur-3xl lg:left-[75%] lg:size-[32rem]" />
+          <HeroScene onFail={onFail} />
+        </div>
+      )}
     </section>
   );
 }

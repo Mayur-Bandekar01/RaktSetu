@@ -112,7 +112,7 @@ section[id] {
 /* ---------- Components ---------- */
 @layer components {
   .container-x {
-    @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
+    @apply mx-auto w-full max-w-[112rem] px-4 sm:px-6 lg:px-10 2xl:px-16;
   }
   .glass {
     @apply rounded-2xl border border-line bg-surface backdrop-blur-xl;
@@ -126,7 +126,7 @@ section[id] {
     @apply inline-flex items-center gap-2 text-xs font-semibold tracking-[0.14em] text-primary-text uppercase;
   }
   .h2 {
-    @apply font-display text-2xl font-bold tracking-tight text-balance sm:text-3xl;
+    @apply font-display text-2xl font-bold tracking-[-0.03em] text-balance sm:text-3xl lg:text-4xl;
   }
   .btn {
     @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold whitespace-nowrap transition-[background-color,border-color,color,transform,box-shadow] duration-200 select-none active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-55 disabled:active:scale-100;
@@ -259,8 +259,13 @@ html[data-intro="skip"] .intro-overlay { display: none; }
 /* Extruded "3D" lettering: stacked shadows in deepening reds. */
 .text-3d {
   text-shadow:
-    0 1px 0 #be123c, 0 2px 0 #9f1239, 0 3px 0 #881337, 0 4px 0 #741031,
-    0 6px 10px rgb(136 19 55 / 0.35), 0 14px 24px rgb(225 29 72 / 0.25);
+    0 1px 0 rgb(159 18 57 / 0.55), 0 2px 0 rgb(136 19 55 / 0.45),
+    0 3px 1px rgb(136 19 55 / 0.3), 0 10px 22px rgb(225 29 72 / 0.22);
+}
+.dark .text-3d {
+  text-shadow:
+    0 1px 0 #be123c, 0 2px 0 #9f1239, 0 3px 0 #881337,
+    0 10px 24px rgb(225 29 72 / 0.35);
 }
 
 /* Scroll-linked effects: CSS scroll timelines, no JS. Browsers without support simply skip them. */

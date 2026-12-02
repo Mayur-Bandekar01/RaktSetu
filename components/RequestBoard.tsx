@@ -216,7 +216,7 @@ export function RequestBoard() {
             </button>
           </EmptyState>
         ) : isLoading && !data ? (
-          <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3" aria-busy="true" aria-label="Loading requests">
+          <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4" aria-busy="true" aria-label="Loading requests">
             {Array.from({ length: 3 }, (_, i) => (
               <li key={i} className="skeleton h-72" />
             ))}
@@ -231,7 +231,7 @@ export function RequestBoard() {
               : "Requests marked fulfilled by their posters will show up here."}
           </EmptyState>
         ) : (
-          <ul key={status} className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          <ul key={status} className="grid gap-4 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
             <AnimatePresence mode="popLayout" initial={false}>
               {requests.map((r, i) => (
                 <RequestCard key={r.id} request={r} index={i} highlighted={r.id === newId} />
