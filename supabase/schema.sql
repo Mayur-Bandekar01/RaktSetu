@@ -76,3 +76,5 @@ alter table public.blood_requests enable row level security;
 alter table public.services       enable row level security;
 
 revoke all on public.donors, public.blood_requests, public.services from anon, authenticated;
+-- Newer projects may not auto-grant new tables to the Data API roles; the server's secret key needs these.
+grant select, insert, update, delete on public.donors, public.blood_requests, public.services to service_role;
