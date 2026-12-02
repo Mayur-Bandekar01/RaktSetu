@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Inter } from "next/font/google";
 import type { ReactNode } from "react";
 import { Providers } from "@/components/Providers";
+import { INTRO_SCRIPT } from "@/lib/intro";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -30,7 +31,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en-IN" suppressHydrationWarning className={`${inter.variable} ${display.variable}`}>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: themeScript + INTRO_SCRIPT }} />
       </head>
       <body className="min-h-dvh bg-bg pb-[calc(4.5rem+env(safe-area-inset-bottom))] font-sans text-fg antialiased lg:pb-0">
         <Providers>{children}</Providers>

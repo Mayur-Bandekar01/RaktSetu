@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import useSWR from "swr";
 import type { Stats } from "@/lib/types";
 import { useAppState } from "./AppState";
+import { useIntroDone } from "./IntroLoader";
 
 function Counter({ value }: { value: number }) {
   const reduce = useReducedMotion();
@@ -38,6 +39,7 @@ export function Hero() {
   const { setRequestFormOpen } = useAppState();
   const { data } = useSWR<Stats>("/api/stats");
   const reduce = useReducedMotion();
+  const play = useIntroDone();
   const [noWebgl, setNoWebgl] = useState(false);
   const onFail = useCallback(() => setNoWebgl(true), []);
   const ref = useRef<HTMLElement>(null);
@@ -50,7 +52,7 @@ export function Hero() {
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60%_50%_at_80%_0%,var(--glow),transparent)]" />
       <div className="container-x grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-[1.25fr_1fr] lg:py-20">
         <motion.div style={{ y: textY, opacity: textOpacity }}>
-          <motion.p className="eyebrow" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
+          <motion.p className="eyebrow" initial={reduce ? false : { opacity: 0, y: 10 }} animate={play ? { opacity: 1, y: 0 } : undefined} transition={{ duration: 0.4 }}>
             <Droplet aria-hidden className="size-3.5" /> Neighbourhood blood donor network
           </motion.p>
           <h1
@@ -62,7 +64,7 @@ export function Hero() {
                 key={i}
                 className={`inline-block origin-bottom ${w.accent ? "text-3d text-primary-text" : ""}`}
                 initial={reduce ? false : { opacity: 0, y: "0.6em", rotateX: -85 }}
-                animate={{ opacity: 1, y: 0, rotateX: 0 }}
+                animate={play ? { opacity: 1, y: 0, rotateX: 0 } : undefined}
                 transition={{ type: "spring", stiffness: 120, damping: 14, delay: 0.15 + i * 0.07 }}
               >
                 {w.text}
@@ -70,10 +72,10 @@ export function Hero() {
               </motion.span>
             ))}
           </h1>
-          <motion.p className="mt-5 max-w-xl text-lg text-muted" initial={reduce ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.75 }}>
+          <motion.p className="mt-5 max-w-xl text-lg text-muted" initial={reduce ? false : { opacity: 0, y: 12 }} animate={play ? { opacity: 1, y: 0 } : undefined} transition={{ duration: 0.5, delay: 0.75 }}>
             Search nearby donors by blood group and area, post an urgent request, and reach emergency help, all from one page.
           </motion.p>
-          <motion.div className="mt-7 flex flex-col gap-3 sm:flex-row" initial={reduce ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.9 }}>
+          <motion.div className="mt-7 flex flex-col gap-3 sm:flex-row" initial={reduce ? false : { opacity: 0, y: 12 }} animate={play ? { opacity: 1, y: 0 } : undefined} transition={{ duration: 0.5, delay: 0.9 }}>
             <a href="#donors" className="btn btn-primary px-6 text-base">
               <Search aria-hidden className="size-5" /> Find a donor
             </a>

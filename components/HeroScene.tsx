@@ -172,10 +172,12 @@ export default function HeroScene({ onFail }: { onFail?: () => void }) {
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(host);
 
-    const start = performance.now();
+    const t0 = performance.now();
+    let introStart = -1; // landing animation waits until the loading screen has gone
     function render(now: number) {
-      const t = (now - start) / 1000;
-      const intro = reduce ? 1 : clamp01((now - start) / INTRO_MS);
+      const t = (now - t0) / 1000;
+      if (introStart < 0 && ["done", "skip"].includes(document.documentElement.dataset.intro ?? "")) introStart = now;
+      const intro = reduce ? 1 : introStart < 0 ? 0 : clamp01((now - introStart) / INTRO_MS);
       if (!reduce) {
         scroll += (scrollTarget - scroll) * 0.08;
         pointer.x += (pointer.tx - pointer.x) * 0.05;
